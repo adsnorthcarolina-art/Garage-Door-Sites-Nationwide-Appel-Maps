@@ -114,12 +114,12 @@ FAQ_SCHEMA = """<script type="application/ld+json">
 ]}
 </script>"""
 
-LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="{cityc} Garage Door Repair">
+LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="{name}">
 <style>@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&amp;family=Barlow:wght@500&amp;display=swap');</style>
 <rect width="640" height="160" fill="{ink}"/>
 <g transform="translate(28,24) scale(1.75)"><path d="M32 3 62 24v37H2V24z" fill="{signal}"/><path d="M32 3 62 24H2z" fill="{signal2}"/><rect x="11" y="27" width="42" height="34" fill="{ink}"/><rect x="15" y="31" width="34" height="6" rx="1" fill="{signal}"/><rect x="15" y="41" width="34" height="6" rx="1" fill="{signal}"/><rect x="15" y="51" width="34" height="6" rx="1" fill="{signal}"/></g>
-<text x="156" y="78" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="46" fill="{signal}" letter-spacing="0.5">{city}</text>
-<text x="156" y="116" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="38" fill="#FFFFFF" letter-spacing="0.5">GARAGE DOOR REPAIR</text>
+<text x="156" y="78" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="46" fill="{signal}" letter-spacing="0.5">{line1}</text>
+<text x="156" y="116" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="38" fill="#FFFFFF" letter-spacing="0.5">{line2}</text>
 <text x="156" y="142" font-family="Barlow,sans-serif" font-weight="500" font-size="13" fill="{mist}" letter-spacing="2.5">SINCE {since} · {cityc}, {st} · 24 HOURS</text>
 </svg>
 """
@@ -249,6 +249,7 @@ def fields(loc):
     f = {
         "domain": loc["domain"],
         "business": loc["business"],
+        "wm": (f"<em>{htmlmod.escape(city)}</em> Garage Door Repair" if loc["business"] == f"{city} Garage Door Repair" else (lambda w: f"<em>{htmlmod.escape(w[0])}</em> {htmlmod.escape(w[2])}")(loc["business"].partition(" "))),
         "city": city,
         "state": loc["state"].strip(),
         "st": st,
@@ -396,7 +397,12 @@ def build_site(loc, today):
     brand = T / "brand" / f["domain"]
     if brand.exists():
         shutil.copytree(brand, d / "brand", dirs_exist_ok=True)
-    (d / "logo.svg").write_text(LOGO.format(city=htmlmod.escape(f["city"].upper()), since=f["since"], st=f["st"], cityc=htmlmod.escape(f["city"]), ink=f["c_ink"], signal=f["c_signal"], signal2=mix(f["c_signal"], "#000000", 0.12), mist=f["c_mist"]))
+    biz = f["business"]
+    if biz == f'{f["city"]} Garage Door Repair':
+        line1, line2 = f["city"].upper(), "GARAGE DOOR REPAIR"
+    else:
+        line1, _, line2 = biz.upper().partition(" ")
+    (d / "logo.svg").write_text(LOGO.format(name=htmlmod.escape(biz), line1=htmlmod.escape(line1), line2=htmlmod.escape(line2), since=f["since"], st=f["st"], cityc=htmlmod.escape(f["city"]), ink=f["c_ink"], signal=f["c_signal"], signal2=mix(f["c_signal"], "#000000", 0.12), mist=f["c_mist"]))
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for u in urls:
         imgs = "".join(f"<image:image><image:loc>https://www.{f['domain']}{src}</image:loc><image:title>{alt}</image:title></image:image>" for src, alt in page_imgs.get(u, []))
