@@ -412,6 +412,42 @@ def build_site(loc, today):
     return len(urls)
 
 
+# TEMPORARY (Dec 2026): on these sites every word "repair" in the page text, titles and
+# descriptions reads "expert" instead. Links, page addresses and domains keep "repair".
+# To undo, empty this set: EXPERT_WORDING = set()
+EXPERT_WORDING = {
+    "westpalmbeachgaragedoorrepair.net", "orlandogaragedoorrepair.net", "tampagaragedoorrepair.net",
+    "clearwatergaragedoorrepair.net", "jacksonvillegaragedoorrepair.co", "tallahasseegaragedoorrepair.co",
+    "sarasotagaragedoorsrepair.org", "honolulugaragedoorsrepair.com", "easthonolulugaragedoorrepair.com",
+}
+_EXPERT_RE = re.compile(r"(?<![\w/.\-])(?:(an?) )?(repair)(s|ed|ing)?(?![\w\-])", re.I)
+_EXPERT_WORD = {"": "expert", "s": "experts", "ed": "fixed", "ing": "fixing"}
+
+
+def _expert(m):
+    art, word, suf = m.group(1), m.group(2), (m.group(3) or "").lower()
+    new = _EXPERT_WORD[suf]
+    if word.isupper():
+        new = new.upper()
+    elif word[0].isupper():
+        new = new[0].upper() + new[1:]
+    if art:
+        an = new[0].lower() in "aeiou"
+        art = (art[0] + ("n" if an else "")) if art.lower() in ("a", "an") else art
+        if art.isupper() and len(art) > 1:
+            art = art.upper()
+        return art + " " + new
+    return new
+
+
+def apply_expert_wording(domain):
+    for p in (OUT / domain).rglob("*.html"):
+        t = p.read_text()
+        n = _EXPERT_RE.sub(_expert, t)
+        if n != t:
+            p.write_text(n)
+
+
 def main():
     flt = sys.argv[1].lower() if len(sys.argv) > 1 else ""
     today = datetime.date.today().isoformat()
@@ -420,6 +456,8 @@ def main():
         if flt and flt not in loc["domain"]:
             continue
         pages += build_site(loc, today)
+        if loc["domain"] in EXPERT_WORDING:
+            apply_expert_wording(loc["domain"])
         n += 1
     shutil.copy(T / "_worker.js", OUT / "_worker.js")
     shared = OUT / "_shared" / "img"
