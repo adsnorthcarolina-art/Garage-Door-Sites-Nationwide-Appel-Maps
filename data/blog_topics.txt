@@ -1,6 +1,5 @@
 # One topic per line: slug | working title | angle. The scheduled blog task takes the FIRST line,
 # writes the post to template/blog/<slug>.html, then deletes the line. Add topics anytime.
-garage-door-remote-not-working | Garage Door Remote Not Working: Battery, Reprogramming and Interference | battery, learn button, lock mode, LED bulbs interfering, replacing a lost remote and clearing memory
 garage-door-panel-replacement | Can You Replace One Garage Door Panel? Usually Yes, Here's When | matching discontinued panels, cost vs whole door, dents vs structural damage
 quiet-garage-door-upgrades | How to Make a Garage Door Quieter: Rollers, Belt Drive and Isolation | nylon rollers, belt opener, anti-vibration pads, lubrication, loose hardware
 garage-door-opener-horsepower | What Horsepower Garage Door Opener Do You Need? | door weight, ½ vs ¾ vs 1¼ HP, DC vs AC motors, soft start
